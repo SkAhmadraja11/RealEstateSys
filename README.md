@@ -14,7 +14,6 @@ Complete documentation for **PeacEstate** (curated Vijayawada real estate market
 - [Part 3 — TypeScript & Angular Hands-On Labs (PeacEstate Admin Console)](#part-3--typescript--angular-hands-on-labs-peacestate-admin-console)
 - [Part 4 — Capstone Hands-On Labs (End-to-End PeacEstate)](#part-4--capstone-hands-on-labs-end-to-end-peacestate)
 - [Key Differentiator Features (A0–A6)](#key-differentiator-features-a0a6)
-- [Daily Submission Format & Evaluation Rubric](#daily-submission-format--evaluation-rubric)
 
 ---
 
@@ -260,26 +259,3 @@ group by city, locality, property_type, bhk;
 10. Event stream & admin moderation — open Admin console (`ahmadraja984821@gmail.com`) to inspect `peacestate.events` and moderation queue.
 11. Security & privacy review — confirm in-memory token storage, PII masking, and `>5%` price-change badge reset.
 12. Build & test proof — `tsc --noEmit`, `npm run build`, and live API edge-guard checks passing.
-
----
-
-## Daily Submission Format & Evaluation Rubric
-
-```text
-WTN-FullStack-Practice/
-├── README.md                  (this complete project documentation)
-├── screenshots/               (all 16 PeacEstate screenshots)
-├── docs/openapi-p1.yaml       (OpenAPI v3 specification)
-├── supabase/migrations/       (SQL schemas + differentiator views)
-├── server.ts & server/        (Express API, auth, seed, A1–A5 engines)
-└── src/                       (React + TypeScript PeacEstate application)
-```
-
-| Evaluation Criteria | Marks |
-| --- | ---: |
-| Program implementation | 4 |
-| Successful execution | 2 |
-| Output and screenshots | 1 |
-| Understanding and explanation | 2 |
-| GitHub submission | 1 |
-| **Total** | **10** |
