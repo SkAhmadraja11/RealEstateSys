@@ -1,7 +1,10 @@
-import { Map as MapLibreMap, Marker, NavigationControl, type MapMouseEvent } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useRef, useState } from 'react';
 import { formatShortPrice } from '../lib/format';
 import type { Property } from '../types/domain';
+
+setWorkerUrl(workerUrl);
 
 interface PropertyMapProps {
   properties: Property[];
