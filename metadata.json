@@ -1,0 +1,6 @@
+{
+  "name": "NestHive",
+  "description": "Editorial real estate marketplace for Vijayawada homes, connecting owners, agents, and buyers with verified listings, live map search, enquiries, and site visit booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
