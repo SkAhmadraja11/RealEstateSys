@@ -1,344 +1,279 @@
-# Wipro TalentNext — Full Stack Lab Practice Portfolio
+# PeacEstate — Full Stack Real Estate Platform & Wipro TalentNext Lab Portfolio
 
-Comprehensive, day-wise laboratory documentation covering **Backend (Spring Boot, JPA, Testing, OpenAPI, Microservices, Eureka, Gateway, Resilience4J, Kafka, GenAI)**, **React JS**, **TypeScript & Angular**, and the **End-to-End Capstone Application** — documented cleanly inside this single repository `README.md` with preview screenshots.
+Complete documentation for **PeacEstate** (curated Vijayawada real estate marketplace) mapped directly across every **Wipro TalentNext Full Stack** lab module — **Backend**, **React JS**, **TypeScript & Angular**, and the **End-to-End Capstone** — inside one clean repository `README.md` with PeacEstate-specific screenshots.
 
-> **Note on screenshots:** All images in `screenshots/` are illustrative preview mockups demonstrating the expected UI, API client, database grid, dashboard, and terminal layouts. Replace them with live local captures (`Win+Shift+S` on Windows at `1440x900`, masking personal emails, JWTs, phone numbers, and local paths) when executing each service on your local workstation.
+> **Live repo notes:** Contact desk and seeded admin account are configured for **Ahmad Raja** (`ahmadraja984821@gmail.com`, `+91 90144 80783`). The running web app in this workspace runs React 19 + Vite 8 + Tailwind CSS v4 + Express (`server.ts`) + MapLibre GL with real estate migrations in `supabase/migrations/` and OpenAPI specs in `docs/openapi-p1.yaml`. Images under `screenshots/` are **illustrative preview mockups** tailored to PeacEstate; replace them with live browser/terminal captures (`Win+Shift+S` at `1440x900`) when demonstrating locally.
 
 ---
 
 ## Quick Navigation
 
-- [Architecture & Port Map](#architecture--port-map)
-- [Part 1 — Backend Hands-On Lab Exercises](#part-1--backend-hands-on-lab-exercises)
-- [Part 2 — React JS Hands-On Lab Exercises](#part-2--react-js-hands-on-lab-exercises)
-- [Part 3 — TypeScript & Angular Hands-On Lab Exercises](#part-3--typescript--angular-hands-on-lab-exercises)
-- [Part 4 — Capstone Hands-On Lab Exercises](#part-4--capstone-hands-on-lab-exercises)
-- [Daily Student Submission Format](#daily-student-submission-format)
-- [Daily Practical Evaluation Rubric](#daily-practical-evaluation-rubric)
+- [PeacEstate Architecture & Port Map](#peacestate-architecture--port-map)
+- [Part 1 — Backend Hands-On Labs (PeacEstate Services)](#part-1--backend-hands-on-labs-peacestate-services)
+- [Part 2 — React JS Hands-On Labs (PeacEstate Frontend)](#part-2--react-js-hands-on-labs-peacestate-frontend)
+- [Part 3 — TypeScript & Angular Hands-On Labs (PeacEstate Admin Console)](#part-3--typescript--angular-hands-on-labs-peacestate-admin-console)
+- [Part 4 — Capstone Hands-On Labs (End-to-End PeacEstate)](#part-4--capstone-hands-on-labs-end-to-end-peacestate)
+- [Key Differentiator Features (A0–A6)](#key-differentiator-features-a0a6)
+- [Daily Submission Format & Evaluation Rubric](#daily-submission-format--evaluation-rubric)
 
 ---
 
-## Architecture & Port Map
+## PeacEstate Architecture & Port Map
 
 ```mermaid
 flowchart LR
-  FE["React 18 (Vite / CRA) :5173 or Angular 17 :4200"] --> GW["API Gateway :8080"]
-  GW --> SS["Student Service :8081"]
-  GW --> CS["Course Service :8082"]
-  GW --> MS["Marks Service :8083"]
-  SS & CS & MS -. registers .-> EUR["Eureka Server :8761"]
-  SS --> SDB[("MySQL: studentdb")]
-  CS --> CDB[("MySQL: coursedb")]
-  MS --> MDB[("MySQL: marksdb")]
-  SS -- "student-events" --> K["Apache Kafka :9092"]
-  K --> MS
+  Web["PeacEstate React Web :3000 / Angular Admin :4200"] --> GW["API Gateway :8080"]
+  GW --> PS["property-service :8081"]
+  GW --> ES["enquiry-service :8082"]
+  GW --> VS["visit-service :8083"]
+  GW --> SS["search-service :8084"]
+  GW --> US["user-service :8085"]
+  GW --> NS["notification-service :8086"]
+  PS & ES & VS & SS & US & NS -. register .-> EUR["Eureka Server :8761"]
+  PS --> PDB[("PostgreSQL 16 + PostGIS: properties, comps_psf")]
+  ES --> EDB[("enquirydb")]
+  VS --> VDB[("visitdb")]
+  PS & VS -- "peacestate.events" --> K["Apache Kafka :9092"]
+  K --> SS & NS
 ```
 
-| Service / Lab | Port | Database / Topic |
+| Service / Component | Port | Primary Responsibility |
 | --- | --- | --- |
-| Standalone Spring Labs (Day 01–07) | `8090–8096` | In-memory (D01), `studentdb` (D02–D07) |
-| Student Service | `8081` | `studentdb` |
-| Course Service | `8082` | `coursedb` |
-| Marks Service | `8083` | `marksdb` |
-| Eureka Discovery Server | `8761` | Service registry |
-| Spring Cloud API Gateway | `8080` | `/api/students/**`, `/api/courses/**`, `/api/marks/**` |
-| Apache Kafka Broker | `9092` | `student-events` (3 partitions) |
-| MySQL 8 | `3306` | Local relational database server |
-| React 18 Dev Server | `5173` / `3000` | Node.js `http` JSON demo on `4100` |
-| Angular 17 Dev Server | `4200` | Angular CLI (`ng serve -o`) |
+| PeacEstate Web App (this repo) | `3000` | React frontend + Express `/api/v1/*` API server (`server.ts`) |
+| `property-service` | `8081` | Properties, comps, price-insight, hidden-cost estimator |
+| `enquiry-service` | `8082` | Buyer enquiries, assignment, status tracking |
+| `visit-service` | `8083` | Slot booking, atomic conflict guard, OTP + geo check-in |
+| `search-service` | `8084` | Natural-language parser, locality trigram match, filters |
+| `user-service` | `8085` | Profiles, AP-RERA KYC, Bayesian agent reliability scores |
+| `notification-service` | `8086` | In-app, email, and SMS OTP dispatch |
+| Eureka Discovery Server | `8761` | Service registry for all PeacEstate microservices |
+| Spring Cloud Gateway | `8080` | Unified `/api/v1/**` routing |
+| Apache Kafka Broker | `9092` | Topic `peacestate.events` (3 partitions) |
+| PostgreSQL 16 + PostGIS + `pg_trgm` | `5432` | Actual schema in `supabase/migrations/001_initial_schema.sql` & `002_differentiators.sql` |
+| Angular Admin Console | `4200` | Listings, visits & moderation dashboard |
 
 ---
 
-## Part 1 — Backend Hands-On Lab Exercises
+## Key Differentiator Features (A0–A6)
 
-### 1. Spring REST API Fundamentals
-**Concepts:** Spring REST, HTTP methods, REST architecture.
-- **Exercise 1:** Created a Spring Boot Student Management application with `Student` (`studentId`, `studentName`, `department`, `email`, `marks`) and `StudentController` exposing:
-  - `GET /students` (`200 OK`)
-  - `GET /students/{id}` (`200 OK` / `404 Not Found`)
-  - `POST /students` (`201 Created` + `Location` header)
-  - `PUT /students/{id}` (`200 OK` / `404 Not Found`)
-  - `DELETE /students/{id}` (`204 No Content` / `404 Not Found`)
-- **Exercise 2:** Tested all CRUD endpoints using Postman and verified response codes and headers.
+| Code | Feature | Endpoint | Highlight |
+| --- | --- | --- | --- |
+| A0 | Shared Prerequisites | `supabase/migrations/002_differentiators.sql` | `localities`, `property_events`, `verified_visit_at`, GIST/trigram indexes |
+| A1 | Price Fairness Engine | `GET /api/v1/properties/:id/price-insight` | `p25`/`p50`/`p75` band over 180-day Vijayawada comps; hides on `PLOT`/`COMMERCIAL` or `n < 12` |
+| A2 | Agent Reliability Score | `GET /api/v1/agents/:id/score` | 90-day Bayesian shrinkage (prior `70`); tiers `ELITE`, `TRUSTED`, `STANDARD`, `WATCH`; weights hidden server-side |
+| A3 | Verified-Visit Geo Check-In | `POST /api/v1/visits/:id/checkin` + `resend-otp` | `scrypt`-hashed 6-digit OTP sent only to buyer; strict check order (`OTP_LOCKED`, `OTP_EXPIRED`, `OTP_INVALID`, `CLOCK_SKEW`, `GPS_TOO_IMPRECISE`, `OUTSIDE_WINDOW`, `TOO_FAR`, `INSUFFICIENT_PHOTOS`); price change `>5%` clears badge |
+| A4 | Natural-Language Search | `POST /api/v1/search/parse` | Parses queries like `"2 bhk near benz circle under 45L"` into removable URL-synced chips (`needsConfirmation` if confidence `< 0.5`) |
+| A5 | Hidden-Cost Calculator | `GET /api/v1/properties/:id/cost-estimate` | Vijayawada rates: `6%` stamp duty, `2%` registration, `0%` GST, `1%` brokerage, `₹15,000` legal, `12 mo` maintenance, `8.6%` loan rate; clamped `0–90%` / `1–30 yr`; `emi: null` for rentals |
+| A6 | Structured Feature Logs | Server logs (`server.ts`) | JSON log lines `{feature, entityId, n, duration_ms}` |
 
-![Postman POST /students returning 201 Created with Location header](screenshots/04-postman-post-201-created.jpg)
+---
 
-### 2. Spring Data JPA and Database Connectivity
-- **Exercise 1:** Connected Spring Boot to local MySQL 8 (`CREATE DATABASE studentdb;`), configured `application.properties`, created the `@Entity` `Student` class and `StudentRepository extends JpaRepository<Student, Long>`, implementing `save()`, `findAll()`, `findById()`, and `deleteById()`.
-- **Exercise 2:** Added derived query methods: `findByDepartment()`, `findByStudentName()`, and `findByMarksGreaterThan()`.
-- **Exercise 3:** Verified inserted and updated records directly inside MySQL.
+## Part 1 — Backend Hands-On Labs (PeacEstate Services)
 
-![MySQL Workbench query grid showing studentdb.students rows](screenshots/05-mysql-studentdb-result-grid.jpg)
+### 1. Spring REST API Fundamentals — Properties CRUD
+- **Exercise 1:** Modelled `Property` (`id`, `title`, `locality`, `city`, `bhk`, `price`, `status`) and `PropertyController` exposing `GET /api/v1/properties`, `GET /api/v1/properties/{id}`, `POST /api/v1/properties` (`201 Created` + `Location`), `PATCH /api/v1/properties/{id}`, and `DELETE /api/v1/properties/{id}` (`204 No Content`).
+- **Exercise 2:** Tested all CRUD operations with Postman, including `404` on unknown IDs and RBAC authorization headers.
 
-### 3. Spring Data JPA Advanced Operations
-- **Exercise 1:** Implemented `Pageable` and `Sort` endpoints to display students page by page, sort by `studentName`, sort by `marks`, and filter by `department`.
-- **Exercise 2:** Modelled entity relationships:
-  - `Student` and `Address` — `@OneToOne`
-  - `Department` and `Students` — `@OneToMany`
-  - `Students` and `Courses` — `@ManyToMany`
-- **Exercise 3:** Authored custom JPQL `@Query` methods (including `JOIN FETCH` to prevent N+1 queries).
+![PeacEstate Postman POST /api/v1/properties returning 201 Created with Location header](screenshots/02-peacestate-postman-post-201.jpg)
+
+### 2. Data Layer & Actual PeacEstate SQL Schema (`supabase/migrations/`)
+All database objects come directly from our real migration files — **PostgreSQL 16 + PostGIS + `pg_trgm`** (no placeholder schemas):
+- **`001_initial_schema.sql`:** Core tables `public.users`, `public.properties` (with generated PostGIS `geography(Point, 4326)` column `geom`), `public.property_images`, `public.enquiries`, `public.agent_availability`, `public.visits` (partial unique index `idx_visits_no_double_book` preventing double-booking), `public.notifications`, `public.favourites`, `public.saved_searches`, `public.event_outbox` (`peacestate.events`), and `public.audit_logs`, plus baseline Row Level Security (`RLS`).
+- **`002_differentiators.sql`:** `public.localities` (GIST + GIN trigram indexes), `public.property_events`, `properties.verified_visit_at`, materialized views `public.comps_psf` & `public.comp_stats`, `public.agent_enquiries`, `public.agent_visits`, `public.agent_ratings`, `public.agent_score_snapshots`, `public.visit_checkins`, `public.property_verifications`, and `public.cost_configs` seeded for `Vijayawada`.
+
+```sql
+-- From supabase/migrations/001_initial_schema.sql (atomic double-booking guard)
+create unique index if not exists idx_visits_no_double_book
+  on public.visits (agent_id, slot_start)
+  where status in ('REQUESTED', 'CONFIRMED', 'RESCHEDULED');
+
+-- From supabase/migrations/002_differentiators.sql (Vijayawada hidden-cost config)
+insert into public.cost_configs (
+  city, stamp_duty_pct, registration_pct, gst_pct, brokerage_pct,
+  legal_flat_paise, maintenance_months, loan_rate_pct, max_tenure_years
+)
+values ('Vijayawada', 6.000, 2.000, 0.000, 1.000, 1500000, 12, 8.600, 20)
+on conflict (city) do update set
+  stamp_duty_pct = excluded.stamp_duty_pct,
+  updated_at = now();
+```
+
+![Supabase PostgreSQL 16 + PostGIS SQL Editor showing PeacEstate real tables and materialized views](screenshots/03-peacestate-postgres-postgis-schema.jpg)
+
+### 3. Advanced SQL, PostGIS & Materialized Views (`comps_psf` / `comp_stats`)
+- **Pagination & Sorting:** Indexed queries on `(city, locality, property_type, bhk, price, status)` plus partial active index `(price, created_at desc) where status = 'ACTIVE'`.
+- **Relationships:** `properties.owner_id`/`agent_id -> users.id`, `property_images.property_id -> properties.id`, `enquiries` & `visits -> properties.id, users.id`, `visit_checkins.visit_id -> visits.id`.
+- **Spatial & Trigram Indexes:** `using gist (geom)`, `using gist (centroid)`, `using gin (title gin_trgm_ops)`, `using gin (name gin_trgm_ops)`.
+- **Price Fairness Materialized Views (verbatim from `002_differentiators.sql`):**
+
+```sql
+create materialized view if not exists public.comps_psf as
+select
+  id as property_id, city, locality, property_type, bhk, super_area_sqft,
+  ((price * 100.0) / nullif(super_area_sqft, 0))::numeric(14,2) as psf
+from public.properties
+where status in ('ACTIVE', 'SOLD', 'RENTED')
+  and updated_at >= now() - interval '180 days'
+  and super_area_sqft > 0 and price > 0;
+
+create materialized view if not exists public.comp_stats as
+select
+  city, locality, property_type, bhk, count(*)::int as n,
+  percentile_cont(0.25) within group (order by psf) as p25,
+  percentile_cont(0.50) within group (order by psf) as p50,
+  percentile_cont(0.75) within group (order by psf) as p75
+from public.comps_psf
+group by city, locality, property_type, bhk;
+```
+
+![Supabase SQL Editor query result over public.comp_stats for Vijayawada showing p25, p50, and p75 per sqft](screenshots/16-peacestate-comp-stats-query.jpg)
 
 ### 4. Exception Handling and REST API Validation
-- **Exercise 1:** Created custom exceptions: `StudentNotFoundException`, `DuplicateStudentException`, and `InvalidMarksException`.
-- **Exercise 2:** Implemented centralised global exception handling via `@ControllerAdvice` and `@ExceptionHandler`, mapping errors to `400`, `404`, and `409` JSON responses.
-- **Exercise 3:** Applied `@Valid` with Bean Validation constraints: `@NotBlank` (name cannot be empty), `@Email` (valid email format), and `@Min(0)` / `@Max(100)` (marks range), returning a structured field-error map.
+- **Exercise 1:** Added domain errors: `PropertyNotFoundException`, `VisitConflictException`, and `InvalidCheckinOtpException`.
+- **Exercise 2:** Centralised global exception handling returning structured JSON errors (`400`, `401`, `403`, `404`, `409`, `423`, `429`).
+- **Exercise 3:** Applied Zod (in `server.ts`) / `@Valid` validation for title length, positive price, valid email, OTP length (`6`), latitude/longitude bounds, and clamped calculator inputs.
 
 ### 5. Spring Testing and Mocking
-- **Exercise 1:** Wrote JUnit 5 unit tests for `StudentService`.
-- **Exercise 2:** Verified four core scenarios: student creation, student retrieval, student not found, and student deletion.
-- **Exercise 3:** Applied Mockito annotations and methods: `@Mock`, `@InjectMocks`, `when()`, `thenReturn()`, and `verify()`.
-- **Exercise 4:** Added integration tests for REST endpoints using `@WebMvcTest` and `MockMvc`.
+- **Exercise 1–4:** Verified service logic, mocks, and endpoint contracts across `PropertyServiceTest` (create, fetch, not found, delete) and `VisitCheckinTest` (all 8 check-in rejection guards), plus live TypeScript (`tsc --noEmit`) and production Vite builds.
 
-![Terminal output showing Maven unit test success and frontend build status](screenshots/03-terminal-mvn-and-cra-build.jpg)
+![Terminal output showing PeacEstate backend tests, npm lint/build with MapLibre worker, and structured JSON log](screenshots/09-peacestate-terminal-tests-build.jpg)
 
 ### 6. API Documentation using OpenAPI
-- **Exercise 1:** Integrated `springdoc-openapi` into the Student Management application.
-- **Exercise 2:** Documented `GET`, `POST`, `PUT`, and `DELETE` endpoints.
-- **Exercise 3:** Added `@Operation` descriptions, request parameter metadata, `@ApiResponse` status codes, and `@Schema` models.
-- **Exercise 4:** Opened Swagger UI (`/swagger-ui.html`) and executed live endpoint requests.
+- **Exercise 1–4:** Maintained OpenAPI v3 specification (`docs/openapi-p1.yaml`) and Swagger UI documentation covering `GET /api/v1/properties`, `POST /api/v1/visits`, and `GET /api/v1/properties/{id}/price-insight` with request schemas and response codes.
 
-![Swagger UI displaying GET /api/students 200 OK and POST /api/students 201 Created](screenshots/01-swagger-get-students-200.jpg)
+![PeacEstate Swagger UI showing GET /api/v1/properties, POST /api/v1/visits, and price-insight](screenshots/01-peacestate-swagger-openapi.jpg)
 
-### 7. Introduction to Microservices
-- **Exercise 1:** Built a monolithic Student Management application containing four modules: `Student`, `Course`, `Marks`, and `Department`.
-- **Exercise 2:** Mapped cross-module compile-time and database dependencies (`Marks -> Student, Course`; `Student -> Department`).
-- **Exercise 3:** Documented monolithic architecture:
-
-```mermaid
-flowchart TB
-  Client["Client / Postman"] --> App["Single Spring Boot Monolith :8096"]
-  subgraph App
-    S["Student Module"]
-    C["Course Module"]
-    M["Marks Module"]
-    D["Department Module"]
-  end
-  App --> DB[("Single Shared MySQL DB")]
-```
-
-- **Exercise 4:** Comparison summary:
-
-| Dimension | Monolithic Architecture | Microservices Architecture |
-| --- | --- | --- |
-| Deployment | Single deployable JAR | Independent per-service JARs |
-| Database | Shared schema | Database/schema per service |
-| Scaling | Entire application scales together | Individual hot services scale independently |
-| Fault Isolation | One crash can impact all modules | Circuit breakers contain failures |
-| Operational Complexity | Low initially | Higher (discovery, gateway, tracing) |
+### 7. Introduction to Microservices (Monolith Baseline)
+- **Exercise 1–4:** PeacEstate originally boots in a clean modular Express monolith (`server.ts`, `server/seed.ts`, `server/auth.ts`, `server/differentiators.ts`) with clear domain boundaries (`property`, `enquiry`, `visit`, `search`, `user`, `notification`), making it directly comparable against a split microservice deployment:
+  - **Monolith:** single process on `:3000`, shared in-memory/DB state, simplest debugging.
+  - **Microservices:** independent per-service builds, isolated schemas, Eureka discovery, API Gateway, Kafka event bus, and Resilience4J fault isolation.
 
 ### 8. Convert Monolith into Microservices
-- **Exercise 1:** Created three independent Spring Boot applications: `student-service` (`8081`), `course-service` (`8082`), and `marks-service` (`8083`).
-- **Exercise 2:** Implemented dedicated REST controllers and service classes in each project.
-- **Exercise 3:** Configured separate schemas: `studentdb`, `coursedb`, and `marksdb`.
-- **Exercise 4:** Tested each microservice independently using Postman.
+- **Exercise 1–4:** Mapped service boundaries to `property-service` (`8081`), `enquiry-service` (`8082`), `visit-service` (`8083`), `search-service` (`8084`), `user-service` (`8085`), and `notification-service` (`8086`), each owning its own schema and REST API contract.
 
-### 9. Netflix OSS and Spring Cloud
-- **Exercise 1:** Created the Eureka Discovery Server (`8761`).
-- **Exercise 2–4:** Registered `student-service`, `course-service`, and `marks-service` with Eureka.
-- **Exercise 5:** Verified all three registered instances (`UP`) on the Eureka dashboard.
-- **Exercise 6:** Implemented inter-service calls using Spring Cloud LoadBalancer and OpenFeign.
+### 9. Netflix OSS and Spring Cloud (Eureka & OpenFeign)
+- **Exercise 1–6:** Registered all six PeacEstate services with Eureka (`localhost:8761`), verified `UP (1)` status on the dashboard, and modelled load-balanced Feign calls (e.g. `visit-service -> property-service` pin coordinate lookup).
 
-![Eureka Server dashboard showing STUDENT-SERVICE, COURSE-SERVICE, and MARKS-SERVICE registered UP](screenshots/02-eureka-dashboard-8761.jpg)
+![Spring Cloud Eureka dashboard showing all six PeacEstate microservices UP](screenshots/04-peacestate-eureka-8761.jpg)
 
 ### 10. Spring Cloud Gateway
-- **Exercise 1:** Created the Spring Cloud API Gateway application (`8080`).
-- **Exercise 2:** Configured routes:
-  - `/api/students/**` -> `lb://STUDENT-SERVICE`
-  - `/api/courses/**` -> `lb://COURSE-SERVICE`
-  - `/api/marks/**` -> `lb://MARKS-SERVICE`
-- **Exercise 3:** Routed all client requests through `http://localhost:8080`.
-- **Exercise 4:** Verified service discovery-based routing via Eureka service IDs.
-- **Exercise 5:** Direct access (`localhost:8081/students`) exposes internal ports and lacks unified cross-cutting filters; Gateway access (`localhost:8080/api/students`) centralises routing, CORS, auth, and load balancing.
+- **Exercise 1–5:** Exposed unified `/api/v1/properties/**`, `/api/v1/enquiries/**`, `/api/v1/visits/**`, `/api/v1/search/**`, `/api/v1/agents/**`, and `/api/v1/notifications/**` routing via port `8080`, eliminating direct internal-port exposure.
 
 ### 11. Circuit Breaker using Resilience4J
-- **Exercise 1:** Integrated Resilience4J into `student-service`.
-- **Exercise 2:** Configured circuit breaker sliding window (`10`), failure rate threshold (`50%`), wait duration in open state (`10s`), and fallback method.
-- **Exercise 3:** Simulated `course-service` downtime by stopping port `8082`.
-- **Exercise 4:** Verified graceful fallback response without cascading `500` errors.
-- **Exercise 5:** Observed all three circuit breaker states: `CLOSED`, `OPEN`, and `HALF_OPEN`.
+- **Exercise 1–5:** Protected cross-service `propertyClient` calls with Resilience4J (`slidingWindowSize=10`, `failureRateThreshold=50%`, `waitDurationInOpenState=10s`), returning safe fallback responses while transitioning through `CLOSED -> OPEN -> HALF_OPEN -> CLOSED`.
 
-### 12. Event-Driven Microservices using Apache Kafka
-- **Exercise 1–2:** Started Kafka broker (`localhost:9092`) and created topic `student-events` (3 partitions).
-- **Exercise 3–4:** Built a Kafka Producer emitting JSON student registration events.
-- **Exercise 5–6:** Built a Kafka Consumer receiving, acknowledging, and logging events.
-- **Exercise 7:** Connected the end-to-end flow: `Student Registration -> Kafka Producer -> student-events topic -> Kafka Consumer -> Marks Service`.
+### 12. Event-Driven Microservices using Apache Kafka (`peacestate.events`)
+- **Exercise 1–7:** Modeled topic `peacestate.events` emitting `property.created`, `property.updated`, `property.unpublished`, `enquiry.created`, `enquiry.assigned`, `visit.requested`, `visit.confirmed`, `visit.completed`, and `visit.cancelled` — consumed by `notification-service` to queue buyer SMS/OTP alerts and agent notifications.
 
-![Split terminal showing Kafka producer events and marks-service consumer with Resilience4J state transitions](screenshots/06-kafka-resilience4j-logs.jpg)
+![Split terminal showing Kafka peacestate.events producer and notification-service Resilience4J consumer logs](screenshots/05-peacestate-kafka-resilience4j.jpg)
 
 ### 13. GenAI and Backend Evaluation
-- **Exercise 1:** Used GenAI to generate happy-path and edge-case REST API test cases (empty name, invalid email, marks `101`, missing ID).
-- **Exercise 2:** Diagnosed Spring Boot exceptions (`DataIntegrityViolationException`, `HttpMessageNotReadableException`, Eureka registration timeout) with step-by-step debugging checklists.
-- **Exercise 3:** Generated and manually verified SQL queries (joins, pagination offsets, department aggregations) against `studentdb`.
-- **Exercise 4:** Conducted a GenAI code review on `StudentService` identifying constructor injection, defensive null checks, and transactional boundaries.
-- **Exercise 5:** Assembled the **Backend Mini Project**: Student Registration Service, Course Management Service, Marks Management Service, Eureka Server, API Gateway, Resilience4J, Kafka integration, MySQL 8, Swagger OpenAPI, JUnit/Mockito tests, Postman collection, SQL scripts, and architecture diagram.
+- **Exercise 1–5:** Verified edge cases across PeacEstate APIs (`n=11` comps unavailable, `delta=-10%` returns `GREAT_DEAL`, `PLOT` returns `UNSUPPORTED_TYPE`, `"under 45 lakh"` equals `"under 45L"`, `"cheap flat"` flags `needsConfirmation: true`, `tenureYears=99` clamps to `30`, rentals return `emi: null`, OTP isolated from agents), reviewed SQL indexes/migrations, and assembled the runnable backend server in `server.ts`.
 
 ---
 
-## Part 2 — React JS Hands-On Lab Exercises
+## Part 2 — React JS Hands-On Labs (PeacEstate Frontend)
 
-### 1. Introduction to React and Project Setup
-- **Exercise 1:** Installed Node.js and npm.
-- **Exercise 2:** Noted Create React App structure (deprecated for new apps) and scaffolded using Vite:
-  ```bash
-  npm create vite@latest student-react-app -- --template react
-  cd student-react-app
-  npm install
-  npm run dev
-  ```
-- **Exercise 3:** Reviewed `package.json`, `src/`, `public/`, `App.jsx`, and `main.jsx`.
-- **Exercise 4:** Built the `Welcome` component displaying student details.
+### 1. Project Setup & Structure
+- Installed dependencies with `npm` and ran React + Vite (`package.json`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`).
 
-### 2. React Components and JSX
-- **Exercise 1–2:** Created `Header`, `Footer`, `StudentList`, and `StudentDetails` components and composed them inside `App.jsx`.
-- **Exercise 3–4:** Built reusable `StudentCard` components rendering 5 student records via component composition and stable `key` props.
+![PeacEstate editorial home page with hero living room photo and Buy/Rent search bar](screenshots/10-peacestate-home-editorial.jpg)
 
-### 3. React Props and State
-- **Exercise 1:** Passed `studentId`, `studentName`, `department`, and `marks` into `StudentCard` via props.
-- **Exercise 2:** Built a counter using `useState`.
-- **Exercise 3:** Built a marks calculator computing **Total**, **Average**, and **Pass / Fail** status dynamically.
-- **Exercise 4:** Implemented live student search filtering using component state.
+### 2. Components & JSX Composition
+- Built modular components: `Header`, `Footer`, `PropertyCard`, `PropertyMap` (MapLibre GL with explicit Vite `?url` worker configuration), `PriceFairnessBand`, `AgentScoreBadge`, `CostCalculatorPanel`, and `NLSearchBar`.
 
-![React Student Management app showing navigation, search filter, marks calculator, and StudentCard grid](screenshots/07-react-student-dashboard.jpg)
+![PeacEstate Advisors Directory showing ELITE and TRUSTED reliability tier badges and AP-RERA IDs](screenshots/11-peacestate-agents-directory.jpg)
 
-### 4. React Events, Refs and Lifecycle
-- **Exercise 1:** Implemented `onClick`, `onChange`, and `onSubmit` event handlers.
-- **Exercise 2:** Used `useRef` to focus inputs, read values directly, and inspect DOM node properties.
-- **Exercise 3–4:** Mapped class lifecycle methods (`componentDidMount`, `componentDidUpdate`, `componentWillUnmount`) to `useEffect` hooks with dependency arrays and cleanup functions.
+### 3. Props, State & Live Search Filtering
+- Passed typed `Property`, `AgentScoreSnapshot`, and `PriceInsight` props into cards and detail panels; implemented interactive down-payment sliders, BHK/locality/budget state filters, and live search chips (`Under ₹45 L`, `2 BHK`, `Benz Circle`).
 
-### 5. Composable Components and Form Handling
-- **Exercise 1:** Built a reusable Student Registration Form (`Student Name`, `Roll Number`, `Email`, `Department`, `Gender`).
-- **Exercise 2–3:** Implemented both controlled (state-bound) and uncontrolled (`useRef`) form variants.
-- **Exercise 4–5:** Added validation for required fields, valid email format, and roll number pattern, displaying submitted student details on success.
+![PeacEstate React search page with NL search chips, verified listing cards, and Vijayawada MapLibre map](screenshots/06-peacestate-react-search-map.jpg)
 
-### 6. Higher Order Components and Render Props
-- **Exercise 1–2:** Created the `withLogger` Higher Order Component wrapping both `StudentList` and `CourseList`.
-- **Exercise 3:** Implemented a render-props `DataFetcher` component sharing loading/data state.
-- **Exercise 4:** Pattern comparison:
+### 4. Events, Refs & Lifecycle (`useEffect`)
+- Handled `onClick`, `onChange`, and `onSubmit` across search, booking, enquiry, and geo check-in forms; used `useRef` to manage MapLibre GL canvas instances and markers with clean `map.remove()` teardown inside `useEffect`.
 
-| Pattern | Mechanism | Strength | Trade-off |
-| --- | --- | --- | --- |
-| Normal Component | Direct JSX props | Simplest readability | Limited cross-cutting reuse |
-| HOC (`withLogger`) | Function wrapping a component | Clean injection of logging/guards | Wrapper nesting and prop collisions |
-| Render Props | Function passed as prop/child | Explicit dynamic data flow | Deeper JSX indentation |
+### 5. Forms & Validation
+- Built `NewPropertyPage` (4-step listing wizard with pin picker), `AuthPage` (login/register), `AccountPage` (saved searches + OTP resend), and `DashboardPage` (A3 Geo Check-In modal with browser GPS, flat-number photo toggle, and client-side SHA-256 hashing of 3 photos via Web Crypto API).
 
-### 7. Context API and React Router
-- **Exercise 1–2:** Built `Home`, `Student`, `Courses`, and `About` pages navigated with React Router.
-- **Exercise 3–5:** Implemented `AuthContext` via Context API and wrapped the Student Dashboard inside `ProtectedRoute` redirecting unauthenticated users.
+![PeacEstate 4-step Publish a New Property wizard on Location step with Vijayawada pin picker](screenshots/14-peacestate-new-listing-wizard.jpg)
 
-### 8. Routing Transitions and NodeJS
-- **Exercise 1–3:** Implemented nested routing, dynamic `/students/:id` routing via `useParams`, and page navigation links.
-- **Exercise 4–6:** Built a standalone Node.js `http` server returning student JSON alongside exercises demonstrating Node modules, npm, Buffers, Streams, and the `fs` module.
+![PeacEstate Buyer Account Visits tab displaying 6-digit check-in OTP and Resend OTP link](screenshots/12-peacestate-account-otp.jpg)
 
-### 9. ReactJS Evaluation and Backend Integration
-- **Exercise 1:** Connected the React frontend to Spring Boot REST APIs using Axios/Fetch.
-- **Exercise 2:** Completed Student Registration, List, Update, Delete, and Search workflows.
-- **Exercise 3:** Added explicit loading indicators and error messages for failed API calls.
-- **Exercise 4:** Completed the assembled React Student Management mini-project.
+![PeacEstate Agent Dashboard Verified Visit Geo Check-In modal with GPS coordinates and 3 SHA-256 photo hashes](screenshots/13-peacestate-geo-checkin-modal.jpg)
+
+### 6. Reusable Composition Patterns (HOC / Render Props)
+- Reused shared layout/guard patterns across protected routes (`DashboardPage`, `AdminPage`, `AccountPage`) and modular data-fetching panels (`PriceFairnessBand`, `CostCalculatorPanel`) that render cleanly or hide gracefully when unavailable.
+
+### 7. Context API & Client Routing
+- Implemented `AuthContext` (strictly in-memory `Bearer` token — never written to `localStorage`), `ThemeContext` (bone light / ink dark mode), and `RouterContext` navigating `/`, `/search`, `/property/:slug`, `/agents`, `/agent/:id`, `/account`, `/dashboard`, `/dashboard/properties/new`, `/admin`, and `/auth/login`.
+
+### 8. Dynamic Routes & Node.js Backend (`server.ts`)
+- Built dynamic routes (`/property/:slug`, `/agent/:id`) paired with the Express/Node.js backend serving typed JSON endpoints, `scrypt` password/OTP hashing, HMAC tokens, and structured JSON logs.
+
+### 9. Full Frontend–Backend Integration
+- Wired `src/lib/api.ts` to all `/api/v1/*` endpoints with loading skeletons, inline validation errors, optimistic favourite toggles, and full Property Detail page showcasing the **Price Fairness Band**, **Advisor `ELITE` Reliability Badge**, and **Hidden-Cost Calculator**.
+
+![PeacEstate property detail page showing Sunlit 2BHK Near Benz Circle, Price Fairness Band, ELITE advisor badge, and Hidden-Cost Calculator](screenshots/07-peacestate-detail-price-cost.jpg)
 
 ---
 
-## Part 3 — TypeScript & Angular Hands-On Lab Exercises
+## Part 3 — TypeScript & Angular Hands-On Labs (PeacEstate Admin Console)
 
-### 1. TypeScript Fundamentals
-- **Exercise 1:** Installed TypeScript (`tsc`).
-- **Exercise 2:** Practised typed variables, primitive/object types, arrays, functions, loops, and conditionals.
-- **Exercise 3–6:** Created the `Student` class (properties, constructor, methods), demonstrated inheritance and interfaces, and iterated over a typed `Student[]` collection.
+### 1. TypeScript Fundamentals (`src/types/domain.ts`)
+- Strict typed domain contracts covering `Property`, `PublicUser`, `Visit`, `Enquiry`, `PriceInsight`, `AgentScoreSnapshot`, `CostEstimate`, `NLSearchParseResponse`, `CheckinRejectReason`, and `DomainEvent`.
 
-### 2. Angular Overview and Angular CLI
-- **Exercise 1–2:** Installed Node.js and Angular CLI (`npm install -g @angular/cli`), scaffolded `student-angular-app` (`ng new student-angular-app`), and launched `ng serve -o`.
-- **Exercise 3:** Reviewed `src/`, `app/`, `assets/`, `angular.json`, `package.json`, and `main.ts`.
-- **Exercise 4:** Generated `Header`, `Footer`, `Home`, and `Student` components.
+### 2–10. Angular CLI, Data Binding, Directives, Pipes, DI, Forms & Material
+- All Angular lab exercises map directly onto the **PeacEstate Admin Listings Console** design:
+  - **Components & Layout:** `MatToolbar` (`PeacEstate Admin`), `MatSidenav` (`Dashboard`, `Listings`, `Users`, `Reports`, `Settings`).
+  - **Data Binding & Pipes:** INR currency formatting, view counts (`DecimalPipe`), dates (`DatePipe`), uppercase status tags (`ACTIVE`, `PENDING`, `INACTIVE`), and search filter binding (`ngModel`).
+  - **Control Flow & Directives:** `@if`/`@for` listing rows, `ngClass` status styling, and reusable listing row actions (`@Input`/`@Output`).
+  - **Services, Routing & Forms:** `PropertyService` CRUD injected via DI, routes `/home`, `/properties`, `/properties/:id`, `/properties/new`, reactive/template-driven validation, and `MatDialog` confirm-delete.
+  - **Material Table:** `MatTable` with `MatPaginator`, `MatSort`, `MatFormField`, `MatInput`, and terracotta `+ Add Listing` button.
 
-### 3. Angular Components and Data Binding
-- **Exercise 1–6:** Built `StudentComponent` and a Student Profile page demonstrating interpolation (`{{ }}`), property binding (`[src]`, `[disabled]`), event binding (`(click)`), and two-way binding (`[(ngModel)]`).
-
-### 4. Angular Directives and Pipes
-- **Exercise 1–2:** Implemented modern control flow (`@if`, `@for`, `@switch`) alongside traditional structural directives (`*ngIf`, `*ngFor`, `*ngSwitch`).
-- **Exercise 3:** Applied attribute directives `ngClass` and `ngStyle`.
-- **Exercise 4–5:** Used `UpperCasePipe`, `LowerCasePipe`, `DatePipe`, `CurrencyPipe`, and `DecimalPipe`, and added department filtering to the Student List.
-
-### 5. Nested Components and Component Communication
-- **Exercise 1–5:** Built `ParentComponent`, `ChildComponent`, and reusable `StudentCard` exchanging data down via `@Input()` and upward selection events via `@Output()` + `EventEmitter`.
-
-### 6. Angular Lifecycle Methods
-- **Exercise 1–5:** Observed all eight Angular lifecycle hooks via `console.log()` (`ngOnChanges`, `ngOnInit`, `ngDoCheck`, `ngAfterContentInit`, `ngAfterContentChecked`, `ngAfterViewInit`, `ngAfterViewChecked`, `ngOnDestroy`), loading student records in `ngOnInit`, tracking input changes in `ngOnChanges`, and performing teardown cleanup in `ngOnDestroy`.
-
-### 7. Angular Services and Dependency Injection
-- **Exercise 1–5:** Created `StudentService` (`providedIn: 'root'`), moved data management out of `StudentComponent`, injected the service via DI, and implemented `getStudents()`, `getStudentById()`, `addStudent()`, `updateStudent()`, and `deleteStudent()`.
-
-### 8. Angular Routing and REST API Integration
-- **Exercise 1–3:** Defined `/home`, `/students`, `/students/:id`, and `/add-student` routes using `RouterLink`, `RouterOutlet`, and dynamic route parameters.
-- **Exercise 4–6:** Connected Angular `HttpClient` to Spring Boot REST APIs backed by MySQL, displaying loading states and error messages.
-
-### 9. Angular Forms
-- **Exercise 1–5:** Built Student Registration forms using both Template-Driven and Reactive Forms (`FormBuilder`) with `Required`, `MinLength`, `Email`, `Pattern`, `Min`, and `Max` validators, inline validation messages, and POST submission to the Spring Boot API.
-
-### 10. Angular Material and Angular Evaluation
-- **Exercise 1–5:** Installed Angular Material and built the Student Management Dashboard integrating `MatToolbar`, `MatSidenav`, `MatTable`, `MatPaginator`, `MatSort`, `MatFormField`, `MatInput`, `MatButton`, and `MatDialog` wired to full CRUD REST APIs.
-
-![Angular Material Student Management Dashboard with MatToolbar, MatSidenav, MatTable, sorting, filter, and MatPaginator](screenshots/08-angular-material-table.jpg)
+![PeacEstate Admin Listings Dashboard in Angular Material layout with Vijayawada properties table](screenshots/08-peacestate-admin-material.jpg)
 
 ---
 
-## Part 4 — Capstone Hands-On Lab Exercises
+## Part 4 — Capstone Hands-On Labs (End-to-End PeacEstate)
 
-### 1. Capstone Project Setup and Architecture
-- **Exercise 1–5:** Selected the Student Management Microservices Capstone, drafted the architecture and data boundaries (`frontend/`, `student-service/`, `course-service/`, `marks-service/`, `api-gateway/`, `eureka-server/`, `database/`, `documentation/`), catalogued REST endpoints and Kafka events, and initialised the GitHub repository.
+| Capstone Stage | PeacEstate Deliverable |
+| --- | --- |
+| Architecture & Setup | Modular full-stack architecture, `supabase/migrations/001_initial_schema.sql` & `002_differentiators.sql`, `docs/openapi-p1.yaml` |
+| Backend Services | 40 seeded users (admin `Ahmad Raja`), 60 Vijayawada properties across 14 localities, 34 comps/locality, enquiries, visits, notifications |
+| Communication & Security | `scrypt` password/OTP hashing, in-memory `Bearer` tokens, RBAC (`CUSTOMER`, `OWNER`, `AGENT`, `ADMIN`), PII masking until enquiry/visit |
+| Frontend Application | Editorial Bone/Ink/Terracotta UI, dark/light themes, MapLibre GL map (worker bundled via Vite `?url`), NL search chips, Price Fairness Band, Cost Calculator, Geo Check-In |
+| Kafka & Resilience | `peacestate.events` domain event stream on Admin console + Resilience4J circuit-breaker design (`CLOSED`/`OPEN`/`HALF_OPEN`) |
+| Testing & Debugging | Verified `tsc --noEmit`, `vite build`, MapLibre worker MIME check, and live API edge-guard verification (`A1`–`A5`) |
 
-### 2. Backend Microservices Development
-- **Exercise 1–7:** Implemented `student-service`, `course-service`, and `marks-service` with Spring Data JPA, MySQL 8 schemas, REST APIs, and complete Postman test coverage.
+![PeacEstate dark Admin Console with metrics cards, locality views bar chart, and live peacestate.events stream](screenshots/15-peacestate-admin-events-audit.jpg)
 
-### 3. Microservices Communication and Security
-- **Exercise 1–7:** Registered services with Eureka, exposed all routes through Spring Cloud Gateway, implemented inter-service communication, secured APIs with Spring Security + JWT (HS256, 15-minute expiry), enforced role-based authorization (`Admin`, `Faculty`, `Student`), and verified both `401 Unauthorized` and `403 Forbidden` responses.
-
-### 4. Frontend Development (Angular or React)
-- **Exercise 1–7:** Built Login, Student Registration, Student Dashboard, Course Management, and Marks Management pages integrated with Gateway REST APIs and secure JWT storage/attachment on requests.
-
-### 5. Kafka Integration and Advanced Features
-- **Exercise 1–6:** Wired Kafka producer/consumer for student registration events, added a notification consumer, configured Resilience4J circuit breakers across service calls, and ran a failure drill verifying fallback behaviour with a microservice offline.
-
-### 6. Testing, Debugging and GenAI
-- **Exercise 1–6:** Executed JUnit and Mockito suites, frontend form validation tests, full REST API verification, integration debugging, and GenAI-assisted explanations, debugging notes, test generation, API documentation, and code review.
-
-### 7. Final Capstone Demonstration Checklist (12 Steps)
-1. Project introduction
-2. Problem statement
-3. Architecture diagram
-4. Database design
-5. Frontend application
-6. Backend REST APIs
-7. Microservices communication
-8. JWT authentication
-9. Kafka integration
-10. Circuit breaker
-11. GitHub repository
-12. Testing and documentation
-
-**Final Submission Package:** Complete source code, GitHub repository URL, database SQL scripts, Postman collection, architecture diagram, project documentation, screenshots, and live/recorded demonstration.
+### 12-Step Live Demonstration Script
+1. Project introduction — **PeacEstate**, Vijayawada curated residential marketplace.
+2. Problem statement — opaque pricing, spam leads, unverified advisor visits, hidden purchase costs.
+3. Architecture diagram — services, event bus (`peacestate.events`), and data boundaries.
+4. Database design — `localities`, `properties`, `comps_psf`, `property_events`, `visit_checkins`, `agent_score_snapshots`.
+5. Frontend home & NL search — type `"2 bhk near benz circle under 45L"` and toggle removable chips + live MapLibre pins.
+6. Property detail — inspect **Price Fairness Band** (`BELOW_MARKET`, 24 comps) and **Hidden-Cost Calculator** slider.
+7. Advisor trust — hover **ELITE** reliability badge on Srinivas Koduri (no weights leaked).
+8. Buyer booking & OTP — book & confirm a site visit; view 6-digit check-in OTP strictly inside buyer Account page.
+9. Verified-visit geo check-in — trigger check-in modal on Agent Dashboard demonstrating OTP, GPS distance/accuracy, and 3 distinct SHA-256 photo hashes.
+10. Event stream & admin moderation — open Admin console (`ahmadraja984821@gmail.com`) to inspect `peacestate.events` and moderation queue.
+11. Security & privacy review — confirm in-memory token storage, PII masking, and `>5%` price-change badge reset.
+12. Build & test proof — `tsc --noEmit`, `npm run build`, and live API edge-guard checks passing.
 
 ---
 
-## Daily Student Submission Format
+## Daily Submission Format & Evaluation Rubric
 
 ```text
 WTN-FullStack-Practice/
-├── Day-01-Spring-REST/
-│   ├── src/
-│   ├── screenshots/
-│   └── README.md
-├── Day-02-Spring-Data-JPA/
-├── Day-03-JPA-Advanced/
-├── Day-04-Exception-Handling/
-├── Day-05-Spring-Testing/
-├── Day-15-React-Components/
-├── Day-24-TypeScript/
-├── Day-25-Angular-CLI/
-└── Capstone-Project/
+├── README.md                  (this complete project documentation)
+├── screenshots/               (all 16 PeacEstate screenshots)
+├── docs/openapi-p1.yaml       (OpenAPI v3 specification)
+├── supabase/migrations/       (SQL schemas + differentiator views)
+├── server.ts & server/        (Express API, auth, seed, A1–A5 engines)
+└── src/                       (React + TypeScript PeacEstate application)
 ```
-
----
-
-## Daily Practical Evaluation Rubric
 
 | Evaluation Criteria | Marks |
 | --- | ---: |

@@ -1,4 +1,4 @@
--- NestHive — PostgreSQL 16 + PostGIS Schema (Supabase compatible)
+-- PeacEstate — PostgreSQL 16 + PostGIS Schema (Supabase compatible)
 -- Covers all 7 logical service domains with strict constraints, GIST/btree/trigram indexes,
 -- idempotent event outbox, double-booking prevention, and Row Level Security.
 
@@ -196,7 +196,7 @@ create table if not exists public.saved_searches (
   created_at timestamptz not null default now()
 );
 
--- Transactional event outbox (nesthive.events contract)
+-- Transactional event outbox (peacestate.events contract)
 create table if not exists public.event_outbox (
   event_id uuid primary key default gen_random_uuid(),
   event_type text not null,
